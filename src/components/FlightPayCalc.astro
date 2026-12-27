@@ -1,0 +1,185 @@
+---
+/**
+ * FlightPayCalc — static-first client-side flight pay & net profit estimator
+ * for ALL PASSENGERS BUCKLE UP Demo. Uses transparent editable board inputs
+ * so players never rely on guessed hidden payout tables.
+ */
+---
+
+<section
+  class="not-prose my-6 max-w-full rounded-xl border border-border bg-card p-4 text-foreground sm:p-5"
+  data-pay-calc
+  aria-label="Flight Pay Calculator"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Client-Side Calculator · No Login</p>
+      <h3 class="mt-0.5 text-lg font-bold tracking-tight">Flight Pay &amp; Net Profit Estimator</h3>
+    </div>
+    <button
+      type="button"
+      data-pc-reset
+      class="min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+    >
+      Reset
+    </button>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Boarded Passengers (0–30)</span>
+      <input type="number" inputmode="numeric" min="0" max="30" step="1" value="8" data-pc-pax
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Avg Fare / Passenger ($)</span>
+      <input type="number" inputmode="numeric" min="0" step="5" value="60" data-pc-fare
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Optional Cargo Listed Payout ($)</span>
+      <input type="number" inputmode="numeric" min="0" step="10" value="180" data-pc-cargo
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Cargo Condition (Post-Dec 17)</span>
+      <select data-pc-cond
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base text-foreground">
+        <option value="1" selected>Intact / Light Bumps (100%)</option>
+        <option value="0.5">Serious Impact Estimate (50%)</option>
+        <option value="0">Lost / Left Behind (0%)</option>
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Route Pay Multiplier</span>
+      <select data-pc-mult
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground">
+        <option value="0.8">0.8x (Short / Low)</option>
+        <option value="1" selected>1.0x (Standard)</option>
+        <option value="1.25">1.25x (Moderate)</option>
+        <option value="1.5">1.5x (Elevated)</option>
+        <option value="2">2.0x (High Risk)</option>
+        <option value="2.5">2.5x (Extreme)</option>
+        <option value="3">3.0x (Custom High)</option>
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Cash / Shakedown Adj. ($)</span>
+      <input type="number" inputmode="numeric" step="10" value="0" data-pc-adj
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Repair, Fuel &amp; Cleaning ($)</span>
+      <input type="number" inputmode="numeric" min="0" step="10" value="120" data-pc-cost
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Target Quota ($)</span>
+      <input type="number" inputmode="numeric" min="100" step="50" value="1500" data-pc-quota
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground" />
+    </label>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-2" role="status" aria-live="polite">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Gross Flight Revenue</p>
+      <p class="mt-0.5 text-2xl font-extrabold tabular-nums text-foreground" data-pc-gross>$660</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Net Flight Profit</p>
+      <p class="mt-0.5 text-2xl font-extrabold tabular-nums text-nav" data-pc-net>$540</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">% of Quota Covered</p>
+      <p class="mt-0.5 text-xl font-bold tabular-nums text-foreground" data-pc-pct>36%</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Flights Needed at This Pace</p>
+      <p class="mt-0.5 text-sm font-semibold text-foreground" data-pc-pace>3 flights · Profitable (+$540)</p>
+    </div>
+  </div>
+
+  <p class="mt-3 text-xs text-muted-foreground">
+    Verified gameplay transcripts confirm shifty-passenger cash swings (e.g., -$20 theft / +$80 shakedown) and smooth landing grades. Default fare/cargo values above are editable examples—plug in your live route numbers.
+  </p>
+</section>
+
+<script is:inline>
+  (() => {
+    const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+    document.querySelectorAll('[data-pay-calc]').forEach((root) => {
+      if (root.dataset.pcReady === '1') return;
+      root.dataset.pcReady = '1';
+      const els = {
+        pax: root.querySelector('[data-pc-pax]'),
+        fare: root.querySelector('[data-pc-fare]'),
+        cargo: root.querySelector('[data-pc-cargo]'),
+        cond: root.querySelector('[data-pc-cond]'),
+        mult: root.querySelector('[data-pc-mult]'),
+        adj: root.querySelector('[data-pc-adj]'),
+        cost: root.querySelector('[data-pc-cost]'),
+        quota: root.querySelector('[data-pc-quota]'),
+      };
+      const outGross = root.querySelector('[data-pc-gross]');
+      const outNet = root.querySelector('[data-pc-net]');
+      const outPct = root.querySelector('[data-pc-pct]');
+      const outPace = root.querySelector('[data-pc-pace]');
+
+      const num = (el, allowNeg = false) => {
+        const v = Number(el && el.value);
+        if (!Number.isFinite(v)) return 0;
+        return allowNeg ? v : Math.max(0, v);
+      };
+
+      const render = () => {
+        const pax = Math.min(30, num(els.pax));
+        const fare = num(els.fare);
+        const cargo = num(els.cargo);
+        const cond = Number(els.cond && els.cond.value) || 0;
+        const mult = Number(els.mult && els.mult.value) || 1;
+        const adj = num(els.adj, true);
+        const cost = num(els.cost);
+        const quota = Math.max(1, num(els.quota) || 1500);
+
+        const gross = (pax * fare + cargo * cond) * mult + adj;
+        const net = gross - cost;
+        const pct = Math.max(0, Math.round((net / quota) * 100));
+
+        if (outGross) outGross.textContent = money(gross);
+        if (outNet) outNet.textContent = money(net);
+        if (outPct) outPct.textContent = `${pct}%`;
+        if (outPace) {
+          if (net <= 0) {
+            outPace.textContent = `Break-even missed (${money(net)}) — cut costs or add passengers`;
+          } else {
+            const flights = Math.ceil(quota / net);
+            outPace.textContent = `${flights} flight${flights > 1 ? 's' : ''} · Net ${money(net)}/run`;
+          }
+        }
+      };
+
+      Object.values(els).forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+
+      const resetBtn = root.querySelector('[data-pc-reset]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          els.pax.value = '8';
+          els.fare.value = '60';
+          els.cargo.value = '180';
+          els.cond.value = '1';
+          els.mult.value = '1';
+          els.adj.value = '0';
+          els.cost.value = '120';
+          els.quota.value = '1500';
+          render();
+        });
+      }
+
+      render();
+    });
+  })();
+</script>

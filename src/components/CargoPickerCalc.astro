@@ -1,0 +1,176 @@
+---
+/**
+ * CargoPickerCalc — static-first interactive cargo & hazard contract
+ * comparator for ALL PASSENGERS BUCKLE UP Demo. Uses verified Demo cargo
+ * and hazard categories with editable live-board payout inputs.
+ */
+const defaultCargo = [
+  { id: 'hold', name: 'Standard Hold Luggage', risk: 'Low', riskTier: 'low', base: 100, handling: 'Load via tug, strap in rear hold; keep hatch shut.' },
+  { id: 'handbags', name: 'Cabin Handbags (Overhead)', risk: 'Low', riskTier: 'low', base: 80, handling: 'Stow in working overhead bins (Dec 17) to secure in turns.' },
+  { id: 'optional', name: 'Optional Cargo Contract', risk: 'Medium', riskTier: 'med', base: 220, handling: 'Immune to light bumps (Dec 17); leaving behind hurts pay.' },
+  { id: 'bees', name: 'Bee Crate (Transcript)', risk: 'High', riskTier: 'high', base: 300, handling: 'Hazardous cabin/hold cargo seen in gameplay footage (14:22–14:46).' },
+  { id: 'fireworks', name: 'Fireworks (Transcript)', risk: 'High', riskTier: 'high', base: 350, handling: 'Flagged volatile contraband/cargo in gameplay footage (18:52).' },
+  { id: 'bomb', name: 'Nuclear Device / Bomb', risk: 'Extreme', riskTier: 'high', base: 500, handling: 'Seen in footage (14:09–15:42); assign a dedicated handler.' },
+];
+---
+
+<section
+  class="not-prose my-6 max-w-full rounded-xl border border-border bg-card p-4 text-foreground sm:p-5"
+  data-cargo-calc
+  aria-label="Cargo Contract Picker"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Client-Side Tool · No Login</p>
+      <h3 class="mt-0.5 text-lg font-bold tracking-tight">Cargo &amp; Hazard Contract Picker</h3>
+    </div>
+    <button
+      type="button"
+      data-cc-reset
+      class="min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+    >
+      Reset
+    </button>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Crew Size</span>
+      <select data-cc-crew class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm text-foreground">
+        <option value="solo">Solo (1 player)</option>
+        <option value="duo" selected>Duo (2 players)</option>
+        <option value="squad">Squad (3–6 players)</option>
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Route Pay Multiplier</span>
+      <select data-cc-mult class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm tabular-nums text-foreground">
+        <option value="1" selected>1.0x (Standard)</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+        <option value="2.5">2.5x</option>
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Risk Filter</span>
+      <select data-cc-risk class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm text-foreground">
+        <option value="all" selected>All cargo types</option>
+        <option value="low">Low risk only</option>
+        <option value="high">High / Extreme reward</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="mt-3 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground" data-cc-advisory role="status">
+    Duo (2p): Safe to add 1 optional cargo contract; keep the rear cargo hatch closed and reserve high-risk crates for stable Day 2+ flights.
+  </p>
+
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full min-w-[460px] border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
+          <th class="px-2 py-2 font-semibold">Cargo / Item</th>
+          <th class="px-2 py-2 font-semibold">Risk</th>
+          <th class="px-2 py-2 font-semibold">Board Offer ($)</th>
+          <th class="px-2 py-2 font-semibold">Effective Pay</th>
+          <th class="px-2 py-2 font-semibold">Handling Note</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border/70" data-cc-body>
+        {defaultCargo.map((item) => (
+          <tr data-cc-row data-id={item.id} data-risk={item.riskTier} data-base={item.base}>
+            <td class="px-2 py-2 font-medium text-foreground">{item.name}</td>
+            <td class="px-2 py-2 text-muted-foreground">{item.risk}</td>
+            <td class="px-2 py-2">
+              <input
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="10"
+                value={item.base}
+                data-cc-offer
+                aria-label={`${item.name} board offer`}
+                class="min-h-9 w-24 rounded-md border border-border bg-background px-2 text-sm tabular-nums text-foreground"
+              />
+            </td>
+            <td class="px-2 py-2 font-bold tabular-nums text-nav" data-cc-eff>${item.base}</td>
+            <td class="px-2 py-2 text-xs text-muted-foreground">{item.handling}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-3 text-xs text-muted-foreground">
+    Default dollar offers above are editable placeholders because official Steam notes do not publish fixed per-contract prices. Enter the live amounts from your departures board to rank effective payout.
+  </p>
+</section>
+
+<script is:inline>
+  (() => {
+    const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const advisories = {
+      solo: 'Solo (1p): Official Dec 12 & Dec 17 patches limit you to 1 emergency at a time. Stick to low-risk hold luggage and overhead bags until Day 1 quota ($1,500) is comfortable.',
+      duo: 'Duo (2p): Safe to add 1 optional cargo contract; keep the rear cargo hatch closed and reserve high-risk crates for stable Day 2+ flights.',
+      squad: 'Squad (3–6p): Assign 1 dedicated cargo/hazard watch in the hold; high-multiplier contracts pay best when someone can immediately grab extinguishers or tape.',
+    };
+    document.querySelectorAll('[data-cargo-calc]').forEach((root) => {
+      if (root.dataset.ccReady === '1') return;
+      root.dataset.ccReady = '1';
+      const crewEl = root.querySelector('[data-cc-crew]');
+      const multEl = root.querySelector('[data-cc-mult]');
+      const riskEl = root.querySelector('[data-cc-risk]');
+      const advEl = root.querySelector('[data-cc-advisory]');
+      const body = root.querySelector('[data-cc-body]');
+      const rows = Array.from(root.querySelectorAll('[data-cc-row]'));
+
+      const render = () => {
+        const crew = crewEl ? crewEl.value : 'duo';
+        const mult = Number(multEl && multEl.value) || 1;
+        const riskFilter = riskEl ? riskEl.value : 'all';
+
+        if (advEl) advEl.textContent = advisories[crew] || advisories.duo;
+
+        const scored = rows.map((row) => {
+          const input = row.querySelector('[data-cc-offer]');
+          const effEl = row.querySelector('[data-cc-eff]');
+          const offer = Math.max(0, Number(input && input.value) || 0);
+          const eff = offer * mult;
+          if (effEl) effEl.textContent = money(eff);
+          const r = row.getAttribute('data-risk');
+          const visible = riskFilter === 'all'
+            || (riskFilter === 'low' && r === 'low')
+            || (riskFilter === 'high' && r === 'high');
+          row.hidden = !visible;
+          return { row, eff };
+        });
+
+        scored.sort((a, b) => b.eff - a.eff);
+        scored.forEach((item) => body.appendChild(item.row));
+      };
+
+      [crewEl, multEl, riskEl].forEach((el) => el && el.addEventListener('change', render));
+      rows.forEach((row) => {
+        const input = row.querySelector('[data-cc-offer]');
+        if (input) input.addEventListener('input', render);
+      });
+
+      const resetBtn = root.querySelector('[data-cc-reset]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          crewEl.value = 'duo';
+          multEl.value = '1';
+          riskEl.value = 'all';
+          rows.forEach((row) => {
+            const input = row.querySelector('[data-cc-offer]');
+            if (input) input.value = row.getAttribute('data-base') || '0';
+          });
+          render();
+        });
+      }
+
+      render();
+    });
+  })();
+</script>

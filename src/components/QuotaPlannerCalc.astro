@@ -1,0 +1,234 @@
+---
+/**
+ * QuotaPlannerCalc — static-first client-side quota planner for
+ * ALL PASSENGERS BUCKLE UP Demo. Uses verified Day 1 ($1,500) and
+ * pre-patch ($3,500) presets plus custom live-board inputs.
+ */
+---
+
+<section
+  class="not-prose my-6 max-w-full rounded-xl border border-border bg-card p-4 text-foreground sm:p-5"
+  data-quota-calc
+  aria-label="Quota Planner Calculator"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Client-Side Calculator · No Login</p>
+      <h3 class="mt-0.5 text-lg font-bold tracking-tight">Quota Target &amp; Per-Flight Planner</h3>
+    </div>
+    <button
+      type="button"
+      data-qc-reset
+      class="min-h-10 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+    >
+      Reset
+    </button>
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Quota presets">
+    <button type="button" data-qc-preset="1500" class="rounded-lg border border-nav/50 bg-nav/10 px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-nav/20">
+      Day 1 Verified ($1,500)
+    </button>
+    <button type="button" data-qc-preset="3500" class="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+      Pre-Patch Legacy ($3,500)
+    </button>
+    <button type="button" data-qc-preset="custom" class="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+      Custom Board Quota
+    </button>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Target Quota ($)</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="0"
+        step="50"
+        value="1500"
+        data-qc-target
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground"
+      />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Cash Already Banked ($)</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="0"
+        step="25"
+        value="0"
+        data-qc-banked
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground"
+      />
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Flights Remaining in Cycle</span>
+      <select
+        data-qc-flights
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground"
+      >
+        <option value="1">1 flight left</option>
+        <option value="2">2 flights left</option>
+        <option value="3" selected>3 flights left (typical)</option>
+        <option value="4">4 flights left</option>
+        <option value="5">5 flights left</option>
+      </select>
+    </label>
+    <label class="grid min-w-0 gap-1 text-sm font-medium">
+      <span>Repair &amp; Fuel Safety Buffer ($)</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="0"
+        step="25"
+        value="150"
+        data-qc-buffer
+        class="min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base tabular-nums text-foreground"
+      />
+    </label>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-2" role="status" aria-live="polite">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Remaining Needed</p>
+      <p class="mt-0.5 text-2xl font-extrabold tabular-nums text-foreground" data-qc-remaining>$1,500</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Base Needed / Flight</p>
+      <p class="mt-0.5 text-2xl font-extrabold tabular-nums text-nav" data-qc-per-flight>$500</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Safe Target / Flight (+Buffer)</p>
+      <p class="mt-0.5 text-xl font-bold tabular-nums text-foreground" data-qc-safe-per-flight>$550</p>
+    </div>
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-wider text-muted-foreground">Status vs. Target</p>
+      <p class="mt-0.5 text-sm font-semibold text-foreground" data-qc-status>$1,500 short · Aim for $550/flight</p>
+    </div>
+  </div>
+
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full min-w-[280px] border-collapse text-left text-sm">
+      <thead>
+        <tr class="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
+          <th class="px-2 py-2 font-semibold">Split Scenario</th>
+          <th class="px-2 py-2 font-semibold">Base / Flight</th>
+          <th class="px-2 py-2 font-semibold">With Buffer</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border/70" data-qc-splits>
+        <tr><td class="px-2 py-1.5 font-medium">1 flight left</td><td class="px-2 py-1.5 tabular-nums">$1,500</td><td class="px-2 py-1.5 tabular-nums">$1,650</td></tr>
+        <tr><td class="px-2 py-1.5 font-medium">2 flights left</td><td class="px-2 py-1.5 tabular-nums">$750</td><td class="px-2 py-1.5 tabular-nums">$825</td></tr>
+        <tr><td class="px-2 py-1.5 font-medium">3 flights left</td><td class="px-2 py-1.5 tabular-nums">$500</td><td class="px-2 py-1.5 tabular-nums">$550</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-3 text-xs text-muted-foreground">
+    Day 1 quota ($1,500, lowered from $3,500) is verified from the official Dec 12, 2026 patch. Plug later-day quotas directly from your in-game board.
+  </p>
+</section>
+
+<script is:inline>
+  (() => {
+    const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    document.querySelectorAll('[data-quota-calc]').forEach((root) => {
+      if (root.dataset.qcReady === '1') return;
+      root.dataset.qcReady = '1';
+      const targetEl = root.querySelector('[data-qc-target]');
+      const bankedEl = root.querySelector('[data-qc-banked]');
+      const flightsEl = root.querySelector('[data-qc-flights]');
+      const bufferEl = root.querySelector('[data-qc-buffer]');
+      const remainingEl = root.querySelector('[data-qc-remaining]');
+      const perFlightEl = root.querySelector('[data-qc-per-flight]');
+      const safeEl = root.querySelector('[data-qc-safe-per-flight]');
+      const statusEl = root.querySelector('[data-qc-status]');
+      const splitsEl = root.querySelector('[data-qc-splits]');
+      const presetBtns = Array.from(root.querySelectorAll('[data-qc-preset]'));
+
+      const readNum = (el) => {
+        const v = Number(el && el.value);
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      };
+
+      const render = () => {
+        const target = readNum(targetEl);
+        const banked = readNum(bankedEl);
+        const flights = Math.max(1, Math.min(5, Math.round(readNum(flightsEl) || 3)));
+        const buffer = readNum(bufferEl);
+        const remaining = Math.max(0, target - banked);
+        const surplus = banked - target;
+        const perFlight = remaining > 0 ? Math.ceil(remaining / flights) : 0;
+        const safePerFlight = remaining > 0 ? Math.ceil((remaining + buffer) / flights) : 0;
+
+        if (remainingEl) remainingEl.textContent = money(remaining);
+        if (perFlightEl) perFlightEl.textContent = money(perFlight);
+        if (safeEl) safeEl.textContent = money(safePerFlight);
+        if (statusEl) {
+          statusEl.textContent = surplus >= 0
+            ? `Quota met (+${money(surplus)} surplus)`
+            : `${money(remaining)} short · Aim for ${money(safePerFlight)}/flight`;
+        }
+        if (splitsEl) {
+          splitsEl.innerHTML = [1, 2, 3].map((n) => {
+            const b = remaining > 0 ? Math.ceil(remaining / n) : 0;
+            const s = remaining > 0 ? Math.ceil((remaining + buffer) / n) : 0;
+            return `<tr><td class="px-2 py-1.5 font-medium">${n} flight${n > 1 ? 's' : ''} left</td><td class="px-2 py-1.5 tabular-nums">${money(b)}</td><td class="px-2 py-1.5 tabular-nums">${money(s)}</td></tr>`;
+          }).join('');
+        }
+      };
+
+      const highlightPreset = (val) => {
+        presetBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-qc-preset') === val;
+          btn.classList.toggle('border-nav/50', active);
+          btn.classList.toggle('bg-nav/10', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+      };
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-qc-preset');
+          if (val === '1500' || val === '3500') {
+            targetEl.value = val;
+          } else {
+            targetEl.focus();
+          }
+          highlightPreset(val);
+          render();
+        });
+      });
+
+      [targetEl, bankedEl, flightsEl, bufferEl].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', () => {
+          if (el === targetEl) {
+            const v = String(readNum(targetEl));
+            highlightPreset(v === '1500' ? '1500' : v === '3500' ? '3500' : 'custom');
+          }
+          render();
+        });
+        el.addEventListener('change', render);
+      });
+
+      const resetBtn = root.querySelector('[data-qc-reset]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          targetEl.value = '1500';
+          bankedEl.value = '0';
+          flightsEl.value = '3';
+          bufferEl.value = '150';
+          highlightPreset('1500');
+          render();
+        });
+      }
+
+      render();
+    });
+  })();
+</script>
